@@ -1,3 +1,11 @@
+.libPaths(c("/usr/local/lib/R/site-library", "/usr/lib/R/site-library", .libPaths()))
+# Make sure conda library paths are first
+conda_r_lib <- Sys.getenv("CONDA_PREFIX")
+if (nzchar(conda_r_lib)) {
+  conda_site <- file.path(conda_r_lib, "lib", "R", "library")
+  .libPaths(c(conda_site, .libPaths()))
+}
+
 ## ------------------- Parse Snakemake Object ------------------- ##
 # Check if the "snakemake" object exists
 # This snippet is run at the beginning of a snakemake run to setup the env
@@ -26,6 +34,7 @@ if(exists("snakemake")){
   file.path("resources", "make_sampleMetadata.RData") |>
     load()
 }
+
 library(log4r)
 library(data.table)
 library(readxl)

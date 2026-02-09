@@ -11,3 +11,5 @@ dependencies:
   - bioconductor-biocparallel=1.36.0
   - bioconductor-genomicranges=1.54.1
   - bioconductor-pharmacogx=3.6.0
+  - bioconductor-coregx
+  - bioconductor-fgsea

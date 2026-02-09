@@ -1,0 +1,21 @@
+name: default
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python >=3.11,<3.13
+  - r-base *
+  - radian >=0.6.13,<0.7
+  - r-essentials *
+  - r-devtools *
+  - r-pak >=0.8.0,<0.9
+  - r-biocmanager *
+  - bioconductor-biocstyle >=2.30.0,<3
+  - bioconductor-biobase *
+  - libcurl >=8.10.1,<9
+  - r-rcurl *
+  - r-rmarkdown *
+  - bioconductor-pharmacogx >=3.6.0,<4
+  - r-log4r >=0.4.4,<0.5
+  - aiohttp >=3.11.10,<4
