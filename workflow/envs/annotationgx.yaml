@@ -2,9 +2,9 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - r-base=4.3.2
-  - r-essentials=4.3.0
-  - r-data.table=1.14.8
-  - r-qs=0.25
   - r-log4r=0.4.3
-  - r-pak=0.7.1
+  - r-pillar>=1.10.1
+  - r-tibble>=3.2.0
+  - r-vctrs>=0.6.5
+  - bioconductor-coregx
+  - bioconductor-fgsea

@@ -1,0 +1,34 @@
+# config/k8s_profile/config.yaml
+
+# Use the Kubernetes executor plugin
+executor: kubernetes
+
+# Image in which Snakemake itself runs each job (the one you used on CLI)
+container-image: snakemake/snakemake:v9.16.2
+
+# How many jobs Snakemake may schedule at once
+jobs: 50
+
+# Continue other jobs if one fails
+keep-going: true
+
+# GCS as default storage provider (for non-local input/output)
+default-storage-provider: gcs
+default-storage-prefix: gs://nicholas-testing/pipelines
+
+# GCP project for the GCS storage plugin
+storage-gcs-project: orcestra-388613
+kubernetes-privileged: true
+use-apptainer: true
+use-conda: true
+deployment-method: apptainer
+apptainer-prefix: /tmp/snakemake/apptainer
+remote-job-local-storage-prefix: /workdir/.snakemake/storage
+# Global default resources for *all* rules (unless overridden in a rule)
+default-resources:
+  - cpus=4
+  - mem_mb=11000
+  - disk_mb=10000
+  # These three are for your patched Kubernetes plugin:
+  - node_role=snakemake-exec
+  - node_taint=workload=snakemake:NoSchedule

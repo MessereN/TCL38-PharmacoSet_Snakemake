@@ -37,8 +37,10 @@ rule make_treatmentMetadata:
     "logs/make_treatmentMetadata.log"
   conda:
     annotationGx_conda
+  container: 
+    "docker://nickmess08/annotationgx-conda:1"
   threads:
-    4
+    1
   script:
     "workflow/scripts/make_treatmentMetadata.R"
 
@@ -51,8 +53,9 @@ rule make_sampleMetadata:
     "logs/make_sampleMetadata.log"
   conda:
     annotationGx_conda
+  container: "docker://nickmess08/annotationgx-conda:1"
   threads:
-    4
+    1
   script:
     "workflow/scripts/make_sampleMetadata.R"
 
@@ -77,6 +80,7 @@ rule process_combotherapy:
     combo_processed = PROCDATA / "combo_treatment_response.csv"
   log:
     "logs/process_combotherapy.log"
+  conda: 'tcl38.yaml'
   script:
     "workflow/scripts/process_combotherapy.R"
 
@@ -113,31 +117,12 @@ rule download_treatment_data:
   output:
     mono = RAWDATA / "DSS_all_corrected_TC38.xlsx",
     combo = RAWDATA / "ViabilityCombinationsTCL38.zip"
+  conda: 'tcl38.yaml'
   params:
     mono = config["molecularData"]["treatmentResponse"][1]["data"][1]["url"],
     combo = config["molecularData"]["treatmentResponse"][1]["data"][2]["url"]
-  run:
-    import asyncio
-    import aiohttp
-
-    async def download_file(session, url, dest):
-        async with session.get(url) as response:
-            with open(dest, 'wb') as f:
-                while True:
-                    chunk = await response.content.read(1024*64)
-                    if not chunk:
-                        break
-                    f.write(chunk)
-
-    async def download_all():
-        async with aiohttp.ClientSession() as session:
-            tasks = [
-                download_file(session, params.mono, output.mono),
-                download_file(session, params.combo, output.combo)
-            ]
-            await asyncio.gather(*tasks)
-
-    asyncio.run(download_all())
+  script:
+    "workflow/scripts/download_treatment_data.py"
 
 rule download_molecular_profiles:
   output:
@@ -145,57 +130,25 @@ rule download_molecular_profiles:
     rnaseq = RAWDATA / "TCL_RNA.RDS",
     atacseq = RAWDATA / "atac2_transformed_rnagene_peaks_all_TSS.RDS",
     acgh = RAWDATA / "aCGH.RDS"
+  conda: 'tcl38.yaml'
   params:
     variantcall = config["molecularData"]["rna"]["variantcall"][1]["url"],
     rnaseq = config["molecularData"]["rna"]["rnaseq"][1]["url"],
     atacseq = config["molecularData"]["dna"]["atacseq"][1]["url"],
     acgh = config["molecularData"]["dna"]["acgh"][1]["url"]
-  run:
-    import asyncio
-    import aiohttp
-
-    async def download_file(session, url, dest):
-        async with session.get(url) as response:
-            with open(dest, 'wb') as f:
-                while True:
-                    chunk = await response.content.read(1024*64)
-                    if not chunk:
-                        break
-                    f.write(chunk)
-
-    async def download_all():
-        async with aiohttp.ClientSession() as session:
-            tasks = [
-                download_file(session, params.variantcall, output.variantcall),
-                download_file(session, params.rnaseq, output.rnaseq),
-                download_file(session, params.atacseq, output.atacseq),
-                download_file(session, params.acgh, output.acgh)
-            ]
-            await asyncio.gather(*tasks)
-
-    asyncio.run(download_all())
+  script:
+    "workflow/scripts/download_molecular_profiles.py"
 
 rule download_metadata:
   output:
     samplemetadata = METADATA / "sample-metadata.xlsx",
     treatment_syn_rds = METADATA / "ZIPsynergyTCL38.RDS"
+  conda: 'tcl38.yaml'
   params:
     samplemetadata = config["metadata"]["sampleMetadata"][1]["url"],
     treatment_syn_rds = config["metadata"]["treatmentMetadata"][1]["url"]
-  run:
-    import asyncio
-    import aiohttp
-
-    async def download_metadata():
-      async with aiohttp.ClientSession() as session:
-        async with session.get(params.samplemetadata) as response:
-          with open(output.samplemetadata, "wb") as f:
-            f.write(await response.read())
-        async with session.get(params.treatment_syn_rds) as response:
-          with open(output.treatment_syn_rds, "wb") as f:
-            f.write(await response.read())
-
-    asyncio.run(download_metadata())
+  script:
+    "workflow/scripts/download_metadata.py"
 
 
 
