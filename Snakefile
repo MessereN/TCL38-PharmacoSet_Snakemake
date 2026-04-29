@@ -80,7 +80,6 @@ rule process_combotherapy:
     combo_processed = PROCDATA / "combo_treatment_response.csv"
   log:
     "logs/process_combotherapy.log"
-  conda: 'tcl38.yaml'
   script:
     "workflow/scripts/process_combotherapy.R"
 
@@ -117,7 +116,6 @@ rule download_treatment_data:
   output:
     mono = RAWDATA / "DSS_all_corrected_TC38.xlsx",
     combo = RAWDATA / "ViabilityCombinationsTCL38.zip"
-  conda: 'tcl38.yaml'
   params:
     mono = config["molecularData"]["treatmentResponse"][1]["data"][1]["url"],
     combo = config["molecularData"]["treatmentResponse"][1]["data"][2]["url"]
@@ -130,7 +128,6 @@ rule download_molecular_profiles:
     rnaseq = RAWDATA / "TCL_RNA.RDS",
     atacseq = RAWDATA / "atac2_transformed_rnagene_peaks_all_TSS.RDS",
     acgh = RAWDATA / "aCGH.RDS"
-  conda: 'tcl38.yaml'
   params:
     variantcall = config["molecularData"]["rna"]["variantcall"][1]["url"],
     rnaseq = config["molecularData"]["rna"]["rnaseq"][1]["url"],
@@ -143,7 +140,6 @@ rule download_metadata:
   output:
     samplemetadata = METADATA / "sample-metadata.xlsx",
     treatment_syn_rds = METADATA / "ZIPsynergyTCL38.RDS"
-  conda: 'tcl38.yaml'
   params:
     samplemetadata = config["metadata"]["sampleMetadata"][1]["url"],
     treatment_syn_rds = config["metadata"]["treatmentMetadata"][1]["url"]
